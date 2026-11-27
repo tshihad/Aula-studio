@@ -1,0 +1,36 @@
+appId: io.github.aulastudio.app
+productName: AULA Studio
+directories:
+  output: release/${version}
+  buildResources: resources
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+# node-hid ships N-API prebuilds for win/mac/linux (x64+arm64): no per-Electron rebuild needed.
+npmRebuild: false
+asarUnpack:
+  - node_modules/node-hid/**
+extraResources:
+  - from: resources/linux/70-aula.rules
+    to: 70-aula.rules
+win:
+  target: [nsis, portable]
+  artifactName: ${productName}-${version}-win-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.utilities
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+linux:
+  target: [AppImage, deb]
+  category: Utility
+  maintainer: AULA Studio contributors
+  artifactName: ${productName}-${version}-linux-${arch}.${ext}
+deb:
+  afterInstall: resources/linux/after-install.sh

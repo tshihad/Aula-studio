@@ -1,0 +1,7 @@
+# AULA Studio — let logged-in users talk to AULA keyboards without root.
+# Install:  sudo cp 70-aula.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# S75 Pro (USB cable)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="800a", MODE="0660", TAG+="uaccess"
+# S75 Pro 2.4 GHz dongle (two revisions)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="fefe", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="024f", MODE="0660", TAG+="uaccess"

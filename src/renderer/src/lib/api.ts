@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 import type { DeviceApi } from '../../../core/api';
 import { createWebApi } from './webApi';
 import { webHidSupported } from '../../../core/transport/webHid';

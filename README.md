@@ -6,6 +6,8 @@ AULA Studio is a cross-platform derivative of [AulaToolkit](https://github.com/l
 which only supports Windows. It reuses AulaToolkit's reverse-engineered protocol and drops everything
 tied to Windows (PowerShell helpers, the elevated helper, NSIS-only packaging).
 
+> Licensing: original code is MIT; code ported from AulaToolkit is GPL-3.0 (see [License](#license)).
+>
 > Unofficial. Not affiliated with AULA. No warranty: protocols were reverse-engineered from the vendor driver.
 
 ## What it can do (S75 Pro)
@@ -142,4 +144,11 @@ AulaToolkit also has drivers for other protocols (F75, L99, SC-series mice), whi
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+Licensing is per file: every source file says which license applies in an `SPDX-License-Identifier` header. The setup follows the [REUSE](https://reuse.software) convention.
+
+- **MIT** ([LICENSES/MIT.txt](LICENSES/MIT.txt)) covers original AULA Studio code: the UI, the Electron shell, the HID interface, the WebHID backend, the device manager, the CLI and the build tooling.
+- **GPL-3.0-or-later** ([LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)) covers code ported from AulaToolkit: the protocol, driver, model and layout, keycodes, shared types, and the node-hid transport.
+
+Every distributed build includes the GPL code, so the desktop installers, the web bundle and the CLI are **GPL-3.0-or-later as a whole**.
+You may take the MIT-licensed files and use them on their own under MIT.
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for details.

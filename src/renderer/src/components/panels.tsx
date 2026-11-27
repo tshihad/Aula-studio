@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DeviceModel, DeviceStatus, KeyAction, KeyboardProfile, KeyDef, LogEntry, RGB } from '../../../core/types';
 import { CAP } from '../../../core/types';

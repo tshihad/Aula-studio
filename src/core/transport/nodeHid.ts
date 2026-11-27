@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // node-hid backend (Electron main process + CLI). Works on Windows, macOS and Linux via hidapi.
 import HID from 'node-hid';
 import type { HidBackend, HidConnection, HidInfo } from './hid';

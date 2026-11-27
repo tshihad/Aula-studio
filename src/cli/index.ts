@@ -1,9 +1,10 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // `aula` — command-line control for AULA keyboards (same core as the desktop and web apps).
 import { DeviceManager } from '../core/manager';
 import { NodeHidBackend } from '../core/transport/nodeHid';
 import { MODELS } from '../core/models';
 import { DEFAULT_LIGHTING } from '../core/drivers/aula04';
-import { hex } from '../core/transport/hid';
 import type { LightingState, RGB } from '../core/types';
 
 const HELP = `aula — control AULA keyboards from the terminal
@@ -118,6 +119,5 @@ async function main(): Promise<void> {
 main().catch((e) => {
   console.error(`error: ${e instanceof Error ? e.message : String(e)}`);
   if (verbose && e instanceof Error) console.error(e.stack);
-  void hex;
   process.exit(1);
 });

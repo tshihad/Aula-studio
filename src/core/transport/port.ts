@@ -1,8 +1,16 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A HidConnection plus the conventions drivers need:
 //  - input reports are buffered into a queue that drivers can await with a timeout;
 //  - every operation is serialised per port so protocol sequences never interleave.
 // Adapted from AulaToolkit's node-hid transport (GPL-3.0-or-later), made backend-agnostic.
 import type { HidBackend, HidConnection, HidInfo } from './hid';
+
+export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+export const hex = (b: ArrayLike<number>, max = 64): string =>
+  Array.from(b).slice(0, max).map((x) => x.toString(16).padStart(2, '0')).join(' ') + (b.length > max ? ' …' : '');
 
 export class HidPort {
   private queue: Uint8Array[] = [];

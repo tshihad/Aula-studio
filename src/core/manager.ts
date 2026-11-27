@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Discovers supported keyboards on a HidBackend and keeps one driver per attached device.
 // Used by the Electron main process, the CLI and the browser build alike.
 import type { DeviceStatus, LogEntry } from './types';

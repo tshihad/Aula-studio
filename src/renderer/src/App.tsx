@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 import { useCallback, useEffect, useState } from 'react';
 import type { DeviceStatus, LogEntry } from '../../core/types';
 import { MODELS, modelById } from '../../core/models';

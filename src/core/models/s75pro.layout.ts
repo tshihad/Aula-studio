@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from AulaToolkit (https://github.com/livvaa/AulaToolkit), GPL-3.0-or-later.
 // AULA S75 Pro key layout: positions and indices taken from the vendor driver's rgb-keyboard.xml.
 // x/y/w/h are in the vendor's 800x300 keyboard image space; idx = keymap slot, light = LED slot.

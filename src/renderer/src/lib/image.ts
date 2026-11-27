@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Turns an image or animated GIF/WebP into RGB565 frames sized for the keyboard's TFT.
 // Uses the WebCodecs ImageDecoder (Chromium: Electron and Chrome/Edge) for animations.
 import type { ScreenFrame } from '../../../core/types';

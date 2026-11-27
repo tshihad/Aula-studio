@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 tshihad
+# SPDX-License-Identifier: MIT
 # Linux: installs the udev rules so AULA Studio (desktop, CLI, or Chrome/WebHID) can access the keyboard.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"

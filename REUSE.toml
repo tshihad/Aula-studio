@@ -1,0 +1,8 @@
+# Licensing for files that cannot carry a header (https://reuse.software).
+version = 1
+
+[[annotations]]
+path = ["package.json", "package-lock.json", "tsconfig*.json", "*.config.ts", "electron-builder.yml",
+        ".github/**", ".gitignore", "src/renderer/index.html", "README.md", "NOTICE.md", "REUSE.toml", "LICENSE"]
+SPDX-FileCopyrightText = "2026 tshihad"
+SPDX-License-Identifier = "MIT"

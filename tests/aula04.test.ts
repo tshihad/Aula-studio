@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
 import * as P from '../src/core/protocol/aula04';
 import { S75PRO_KEYS } from '../src/core/models/s75pro.layout';

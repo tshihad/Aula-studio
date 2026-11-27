@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Bundles the CLI into a single CommonJS file; node-hid stays external (native module).
 import { build } from 'esbuild';
 await build({

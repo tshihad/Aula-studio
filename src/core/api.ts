@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // The contract between the UI and whatever runs the drivers.
 //   Desktop (Electron): implemented in the preload script, forwarding over IPC to the main process.
 //   Web (Chrome/Edge):  implemented in-page on top of WebHID (src/renderer/src/lib/webApi.ts).

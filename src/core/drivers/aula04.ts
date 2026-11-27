@@ -1,10 +1,13 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Transport + sequencing for the AULA "04" keyboard protocol (S75 Pro and siblings).
 // Ported from AulaToolkit (https://github.com/livvaa/AulaToolkit), GPL-3.0-or-later.
 // Changes: runs on any HidBackend (node-hid or WebHID); live LED watching / OSD removed.
 import type { DeviceModel, DeviceStatus, KeyAction, LightingState, Link, Macro, RGB, ScreenFrame } from '../types';
 import * as P from '../protocol/aula04';
-import { type HidBackend, type HidInfo, type Logger, hex, sleep } from '../transport/hid';
-import { HidPort, hasFeatureReport } from '../transport/port';
+import type { HidBackend, HidInfo, Logger } from '../transport/hid';
+import { HidPort, hasFeatureReport, hex, sleep } from '../transport/port';
 
 export interface DriverContext {
   log: Logger;

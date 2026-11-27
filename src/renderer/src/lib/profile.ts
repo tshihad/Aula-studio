@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // The keyboard cannot report its configuration back, so the app remembers what it last wrote.
 import { useCallback, useEffect, useState } from 'react';
 import type { DeviceModel, KeyboardProfile } from '../../../core/types';

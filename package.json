@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Cross-platform (Windows, macOS, Linux, web) control app for AULA keyboards, starting with the S75 Pro",
   "main": "./out/main/index.js",
-  "license": "GPL-3.0-or-later",
+  "license": "GPL-3.0-or-later AND MIT",
   "private": true,
   "type": "module",
   "bin": {

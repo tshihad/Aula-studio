@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Platform-neutral HID abstraction.
 //
 // The device core only talks to these interfaces. Two backends implement them:
@@ -38,8 +40,3 @@ export interface HidBackend {
 }
 
 export type Logger = (dir: '→' | '←' | '⇢' | '⇠' | '!' | 'i', text: string) => void;
-
-export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-
-export const hex = (b: ArrayLike<number>, max = 64): string =>
-  Array.from(b).slice(0, max).map((x) => x.toString(16).padStart(2, '0')).join(' ') + (b.length > max ? ' …' : '');

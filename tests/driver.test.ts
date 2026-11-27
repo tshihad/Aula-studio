@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Drives the real Aula04Driver + DeviceManager against an in-memory fake HID backend, so the
 // sequencing (not just the encoders) is covered on every OS without a keyboard attached.
 import { describe, expect, it } from 'vitest';

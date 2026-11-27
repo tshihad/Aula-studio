@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // WebHID backend for the browser build (Chrome / Edge / Opera, desktop).
 // Note: WebHID only sees devices the user granted through `requestAccess()`.
 import type { HidBackend, HidConnection, HidInfo } from './hid';

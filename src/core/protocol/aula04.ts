@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from AulaToolkit (https://github.com/livvaa/AulaToolkit), GPL-3.0-or-later.
 // AULA "04" protocol (Sonix-based keyboards such as the S75 Pro).
 // Pure encoders: no I/O here. Transport lives in src/main/hid/drivers/aula04Driver.ts.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Exposes the DeviceApi to the renderer as `window.aula`, forwarding to the main process.
 import { contextBridge, ipcRenderer } from 'electron';
 import type { DeviceApi } from '../core/api';

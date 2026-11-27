@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Livvaa and AulaToolkit contributors
+// SPDX-FileCopyrightText: 2026 tshihad (modifications)
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from AulaToolkit (https://github.com/livvaa/AulaToolkit), GPL-3.0-or-later.
 import type { DeviceModel } from '../types';
 import { S75PRO_KEYS } from './s75pro.layout';

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // Electron main process: owns the HID devices (node-hid) and serves the UI over IPC.
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { join, dirname } from 'node:path';

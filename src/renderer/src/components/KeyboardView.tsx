@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 import type { KeyDef, RGB } from '../../../core/types';
 import { toHex } from '../lib/color';
 import { hidName } from '../../../core/keycodes';

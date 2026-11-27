@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 tshihad
+// SPDX-License-Identifier: MIT
 // DeviceApi for the browser build: runs the same DeviceManager in-page on top of WebHID.
 import type { DeviceApi } from '../../../core/api';
 import type { DeviceStatus, LogEntry } from '../../../core/types';

@@ -13,6 +13,12 @@ npmRebuild: false
 asarUnpack:
   - node_modules/node-hid/**
 extraResources:
+  - from: LICENSE
+    to: LICENSE
+  - from: LICENSES
+    to: LICENSES
+  - from: NOTICE.md
+    to: NOTICE.md
   - from: resources/linux/70-aula.rules
     to: 70-aula.rules
 win:

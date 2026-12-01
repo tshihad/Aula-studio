@@ -87,3 +87,33 @@ describe('aula04 USB framing', () => {
     expect(hex(out)).toBe('00 f8');
   });
 });
+
+describe('aula04 screen limits', () => {
+  const s = { width: 135, height: 240, headLength: 256, maxFrames: 141, chunk: 4096 };
+  const frame = (delayMs: number) => ({ pixels: new Uint8Array(135 * 240 * 2), delayMs });
+
+  it('accepts frames inside the 30..500 ms window', () => {
+    expect(() => P.validateScreenFrames([frame(30), frame(500)], s)).not.toThrow();
+  });
+
+  it('rejects delays the official driver never sends', () => {
+    expect(() => P.validateScreenFrames([frame(20)], s)).toThrow(/outside 30-500/);
+    expect(() => P.validateScreenFrames([frame(1000)], s)).toThrow(/outside 30-500/);
+    expect(() => P.validateScreenFrames([frame(Number.NaN)], s)).toThrow(/outside/);
+  });
+
+  it('rejects too many frames, none, or the wrong frame size', () => {
+    expect(() => P.validateScreenFrames(Array.from({ length: 142 }, () => frame(100)), s)).toThrow(/at most 141/);
+    expect(() => P.validateScreenFrames([], s)).toThrow(/No frames/);
+    expect(() => P.validateScreenFrames([{ pixels: new Uint8Array(10), delayMs: 100 }], s)).toThrow(/expected 64800/);
+  });
+
+  it('encodes delays in 2 ms units, clamped to 15..250', () => {
+    const { data } = P.screenImage([frame(10), frame(100), frame(5000)], s);
+    expect(Array.from(data.subarray(0, 4))).toEqual([3, 15, 50, 250]);
+  });
+
+  it('a full 141-frame upload is 2231 chunks', () => {
+    expect(P.screenImage(Array.from({ length: 141 }, () => frame(100)), s).chunks).toBe(2231);
+  });
+});

@@ -185,6 +185,27 @@ export function macroBlockWireless(macros: Macro[]): { data: Uint8Array; chunks:
 
 // ---- Screen ----
 // 256-byte header (byte 0 frame count, bytes 1..n per-frame delay in 2 ms units), then RGB565 frames, padded with FF to 4096 multiples.
+// The official driver keeps every frame at 30..500 ms and the screen cannot do < 30 ms; outside that
+// range the S75 Pro has been seen to stop driving its LEDs until power-cycled.
+export const SCREEN_MIN_DELAY_MS = 30;
+export const SCREEN_MAX_DELAY_MS = 500;
+export const SCREEN_SLOT = 1;
+export const clampScreenDelay = (ms: number): number =>
+  Math.max(SCREEN_MIN_DELAY_MS, Math.min(SCREEN_MAX_DELAY_MS, Number.isFinite(ms) ? ms : SCREEN_MAX_DELAY_MS));
+
+/** Throws if the frames would produce an upload the firmware is not known to accept. */
+export function validateScreenFrames(frames: ScreenFrame[], s: { width: number; height: number; maxFrames: number }): void {
+  if (!Array.isArray(frames) || frames.length < 1) throw new Error('No frames to upload');
+  if (frames.length > s.maxFrames) throw new Error(`Too many frames: ${frames.length} (the screen holds at most ${s.maxFrames})`);
+  const size = s.width * s.height * 2;
+  frames.forEach((f, i) => {
+    if (!f?.pixels || f.pixels.length !== size) throw new Error(`Frame ${i + 1} is ${f?.pixels?.length ?? 0} bytes, expected ${size} (${s.width}x${s.height} RGB565)`);
+    if (!Number.isFinite(f.delayMs) || f.delayMs < SCREEN_MIN_DELAY_MS || f.delayMs > SCREEN_MAX_DELAY_MS) {
+      throw new Error(`Frame ${i + 1} delay ${f.delayMs} ms is outside ${SCREEN_MIN_DELAY_MS}-${SCREEN_MAX_DELAY_MS} ms`);
+    }
+  });
+}
+
 export function screenImage(frames: ScreenFrame[], s: { width: number; height: number; headLength: number; chunk: number }): { data: Uint8Array; chunks: number } {
   const frameSize = s.width * s.height * 2;
   const total = s.headLength + frameSize * frames.length;
@@ -192,7 +213,7 @@ export function screenImage(frames: ScreenFrame[], s: { width: number; height: n
   const buf = new Uint8Array(chunks * s.chunk).fill(0xff);
   buf[0] = frames.length;
   frames.forEach((f, i) => {
-    buf[1 + i] = Math.max(1, Math.min(255, Math.round(f.delayMs / 2)));
+    buf[1 + i] = Math.round(clampScreenDelay(f.delayMs) / 2);
     buf.set(f.pixels.subarray(0, frameSize), s.headLength + i * frameSize);
   });
   return { data: buf, chunks };

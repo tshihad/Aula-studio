@@ -6,7 +6,6 @@ import { CAP } from '../../../core/types';
 import { MEDIA_ACTIONS, MOUSE_ACTIONS, MODIFIERS, SHORTCUTS, hidFromDomCode, hidName, modsLabel } from '../../../core/keycodes';
 import { KeyboardView } from './KeyboardView';
 import { fromHex, toHex } from '../lib/color';
-import { prepareImage, type Fit, type PreparedImage } from '../lib/image';
 import { api, isWeb } from '../lib/api';
 
 export interface PanelProps {
@@ -14,9 +13,12 @@ export interface PanelProps {
   device: DeviceStatus | null;
   profile: KeyboardProfile;
   patch: (p: Partial<KeyboardProfile>) => void;
-  /** Runs a device call, showing progress/errors in the status bar. */
+  /** Runs a device call, showing progress/errors in the status bar. Resolves to RUN_FAILED on error. */
   run: (label: string, method: string, ...args: unknown[]) => Promise<unknown>;
 }
+
+/** What `run` resolves to when the call failed (the error has already been shown). */
+export const RUN_FAILED = Symbol('run failed');
 
 // ---------------------------------------------------------------- Overview
 export function OverviewPanel({ model, device, run }: PanelProps) {
@@ -139,7 +141,7 @@ export function PerKeyPanel({ model, device, profile, patch, run }: PanelProps) 
         <button onClick={() => fillAll(brush)}>Fill all</button>
         <button onClick={() => patch({ perKey: {} })}>Clear</button>
         {device?.link === 'usb' && (
-          <button onClick={async () => { const c = await run('Reading LEDs', 'readUserLight'); if (c) patch({ perKey: c as Record<number, RGB> }); }}>Read from keyboard</button>
+          <button onClick={async () => { const c = await run('Reading LEDs', 'readUserLight'); if (c && typeof c === 'object') patch({ perKey: c as Record<number, RGB> }); }}>Read from keyboard</button>
         )}
         <button className="primary" disabled={!device} onClick={() => void run('Writing per-key colours', 'setUserLight', colors, profile.lighting.brightness)}>Write to keyboard</button>
       </div>
@@ -251,57 +253,6 @@ export function KeysPanel({ model, device, profile, patch, run }: PanelProps) {
           </div>
         </div>
       ) : <p className="muted">Click a key to change what it does.</p>}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- Screen
-export function ScreenPanel({ model, device, run }: PanelProps) {
-  const s = model.screen!;
-  const [img, setImg] = useState<PreparedImage | null>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [fit, setFit] = useState<Fit>('cover');
-  const [frame, setFrame] = useState(0);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [err, setErr] = useState('');
-
-  useEffect(() => api.onProgress((p) => setProgress(p.done >= p.total ? null : Math.round((p.done / p.total) * 100))), []);
-  useEffect(() => {
-    if (!file) return;
-    setErr('');
-    prepareImage(file, s.width, s.height, s.maxFrames, fit).then((r) => { setImg(r); setFrame(0); }).catch((e) => setErr(String(e)));
-  }, [file, fit, s]);
-  useEffect(() => {
-    if (!img || img.frames.length < 2) return;
-    const t = setTimeout(() => setFrame((f) => (f + 1) % img.previews.length), img.frames[frame]?.delayMs ?? 100);
-    return () => clearTimeout(t);
-  }, [img, frame]);
-
-  return (
-    <section className="panel">
-      <h1>Screen</h1>
-      <p className="muted">Upload a picture or animated GIF to the {s.width}×{s.height} display (up to {s.maxFrames} frames). Needs the USB cable.</p>
-      <div className="screen-layout">
-        <div className="tft" style={{ aspectRatio: `${s.width} / ${s.height}` }}>
-          {img ? <img src={img.previews[frame]} alt="Screen preview" /> : <span className="muted small">No image</span>}
-        </div>
-        <div className="controls">
-          <label className="row">Image <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <label className="row">Fit
-            <select value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
-              <option value="cover">Fill (crop)</option>
-              <option value="contain">Fit (letterbox)</option>
-            </select>
-          </label>
-          {img && <p className="small muted">{img.frames.length} frame{img.frames.length > 1 ? 's' : ''}{img.truncated ? ` (cut to ${s.maxFrames})` : ''}</p>}
-          {err && <p className="error">{err}</p>}
-          <button className="primary" disabled={!img || device?.link !== 'usb' || progress !== null}
-            onClick={() => img && void run('Uploading to screen', 'uploadScreen', img.frames)}>
-            {progress !== null ? `Uploading… ${progress}%` : 'Upload to keyboard'}
-          </button>
-          {device && device.link !== 'usb' && <p className="small muted">Connect the USB cable to update the screen.</p>}
-        </div>
-      </div>
     </section>
   );
 }

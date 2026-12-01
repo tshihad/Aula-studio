@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 tshihad
 // SPDX-License-Identifier: MIT
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DeviceStatus, LogEntry } from '../../core/types';
 import { MODELS, modelById } from '../../core/models';
 import { api, isWeb, webHidAvailable } from './lib/api';
 import { useProfile } from './lib/profile';
-import { KeysPanel, LightingPanel, LogPanel, OverviewPanel, PerKeyPanel, ScreenPanel, SettingsPanel } from './components/panels';
+import { KeysPanel, LightingPanel, LogPanel, OverviewPanel, PerKeyPanel, RUN_FAILED, SettingsPanel } from './components/panels';
+import { ScreenPanel } from './components/ScreenPanel';
 
 type Tab = 'overview' | 'lighting' | 'perkey' | 'keys' | 'screen' | 'settings' | 'log';
 
@@ -41,6 +42,17 @@ export function App() {
     return () => offs.forEach((f) => f());
   }, []);
 
+  // Sync the screen clock once each time a keyboard connects (as AulaToolkit does): the keyboard
+  // loses or drifts its time, and the clock page shows whatever it was last given.
+  const synced = useRef<string | null>(null);
+  const deviceKey = device?.key ?? null;
+  useEffect(() => {
+    if (!deviceKey) { synced.current = null; return; }
+    if (synced.current === deviceKey || !model.features.clock) return;
+    synced.current = deviceKey;
+    api.call(deviceKey, 'syncTime').catch(() => { synced.current = null; });
+  }, [deviceKey, model]);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), toast.ok ? 2500 : 8000);
@@ -48,7 +60,7 @@ export function App() {
   }, [toast]);
 
   const run = useCallback(async (label: string, method: string, ...args: unknown[]) => {
-    if (!device) { setToast({ ok: false, text: 'No keyboard connected' }); return; }
+    if (!device) { setToast({ ok: false, text: 'No keyboard connected' }); return RUN_FAILED; }
     setBusy(label);
     try {
       const r = await api.call(device.key, method, ...args);
@@ -56,6 +68,7 @@ export function App() {
       return r;
     } catch (e) {
       setToast({ ok: false, text: `${label} failed: ${e instanceof Error ? e.message : String(e)}` });
+      return RUN_FAILED;
     } finally { setBusy(null); }
   }, [device]);
 

@@ -286,30 +286,39 @@ export class Aula04Driver {
     });
   }
 
-  /** Uploads frames (RGB565) to the TFT. USB only. */
-  uploadScreen(frames: ScreenFrame[], slot = 1): Promise<void> {
+  /** Uploads frames (RGB565) to the TFT. USB only. Frames must pass P.validateScreenFrames. */
+  uploadScreen(frames: ScreenFrame[], slot = P.SCREEN_SLOT): Promise<void> {
     return this.port.exclusive(async () => {
       const s = this.model.screen;
       if (!s || !this.model.features.screen) throw new Error('No screen on this model');
       if (this.link !== 'usb') throw new Error('The screen can only be updated over the USB cable');
       if (this.screenBusy) throw new Error('Screen upload already running');
-      if (!frames.length || frames.length > s.maxFrames) throw new Error(`Need 1..${s.maxFrames} frames`);
+      if (slot !== P.SCREEN_SLOT) throw new Error(`Only screen slot ${P.SCREEN_SLOT} is supported`);
+      const prepared = frames.map((f) => ({ ...f, pixels: toU8(f.pixels) }));
+      P.validateScreenFrames(prepared, s); // before anything is sent to the keyboard
       this.screenBusy = true;
       try {
         const screen = await this.openScreenPort();
-        const { data, chunks } = P.screenImage(frames.map((f) => ({ ...f, pixels: toU8(f.pixels) })), s);
+        const { data, chunks } = P.screenImage(prepared, s);
         await this.cmd(P.OP.BEGIN);
         await this.cmd(P.OP.SCREEN, slot, chunks);
-        for (let i = 0; i < chunks; i++) {
-          this.ctx.onProgress?.('screen', i, chunks);
-          const chunk = data.subarray(i * s.chunk, (i + 1) * s.chunk);
-          screen.flushInput();
-          await screen.write(0, chunk);
-          await screen.nextInput(300);
-          if (i % 8 === 0) this.ctx.log('→', `screen chunk ${i + 1}/${chunks}`);
+        let completed = false;
+        try {
+          for (let i = 0; i < chunks; i++) {
+            this.ctx.onProgress?.('screen', i, chunks);
+            const chunk = data.subarray(i * s.chunk, (i + 1) * s.chunk);
+            screen.flushInput();
+            await screen.write(0, chunk);
+            await screen.nextInput(300);
+            if (i % 8 === 0) this.ctx.log('→', `screen chunk ${i + 1}/${chunks}`);
+          }
+          completed = true;
+        } finally {
+          // Always close the transfer, so a failed upload does not leave the keyboard mid-transfer.
+          if (!completed) this.ctx.log('!', 'screen upload interrupted, closing the transfer');
+          await this.cmd(P.OP.END).catch(() => undefined);
+          this.ctx.onProgress?.('screen', chunks, chunks);
         }
-        await this.cmd(P.OP.END);
-        this.ctx.onProgress?.('screen', chunks, chunks);
         this.ctx.log('i', `screen upload done (${frames.length} frames, ${chunks} chunks)`);
       } finally { this.screenBusy = false; }
     });

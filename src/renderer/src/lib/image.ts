@@ -1,17 +1,28 @@
 // SPDX-FileCopyrightText: 2026 tshihad
 // SPDX-License-Identifier: MIT
-// Turns an image or animated GIF/WebP into RGB565 frames sized for the keyboard's TFT.
+// Turns an image or animated GIF/WebP/APNG into RGB565 frames the keyboard's TFT accepts:
+// exactly width x height, at most `maxFrames` frames, every frame shown 30..500 ms.
 // Uses the WebCodecs ImageDecoder (Chromium: Electron and Chrome/Edge) for animations.
 import type { ScreenFrame } from '../../../core/types';
-import { rgb565 } from '../../../core/protocol/aula04';
+import { SCREEN_MAX_DELAY_MS, SCREEN_MIN_DELAY_MS, clampScreenDelay, rgb565 } from '../../../core/protocol/aula04';
+import { fitFrames } from '../../../core/screenFrames';
 
 export type Fit = 'cover' | 'contain';
 
+/** Input limits, to keep decoding memory and time reasonable (output is always resized). */
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_SOURCE_FRAMES = 3000;
+
 export interface PreparedImage {
   frames: ScreenFrame[];
-  /** Preview data URLs, one per frame (capped). */
+  /** Preview data URLs, one per frame. */
   previews: string[];
-  truncated: boolean;
+  /** Frames in the source file. */
+  sourceFrames: number;
+  /** True when frames were merged or retimed to fit the screen's limits. */
+  resampled: boolean;
+  /** Bytes that will be sent to the keyboard. */
+  uploadBytes: number;
 }
 
 interface Decoder {
@@ -19,7 +30,7 @@ interface Decoder {
   decode(o: { frameIndex: number }): Promise<{ image: VideoFrame }>;
   close(): void;
 }
-type DecoderCtor = new (o: { data: ReadableStream | ArrayBuffer; type: string }) => Decoder;
+type DecoderCtor = new (o: { data: ArrayBuffer; type: string }) => Decoder;
 
 function draw(ctx: CanvasRenderingContext2D, src: CanvasImageSource, sw: number, sh: number, w: number, h: number, fit: Fit): void {
   ctx.fillStyle = '#000';
@@ -29,16 +40,31 @@ function draw(ctx: CanvasRenderingContext2D, src: CanvasImageSource, sw: number,
   ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
-export async function prepareImage(file: File, w: number, h: number, maxFrames: number, fit: Fit): Promise<PreparedImage> {
+/** GIFs with a 0 or 10 ms delay are shown at 100 ms by browsers; do the same. */
+const sourceDelay = (durationUs: number | null): number => {
+  const ms = Math.round((durationUs ?? 100_000) / 1000);
+  return ms <= 10 ? 100 : ms;
+};
+
+export async function prepareImage(
+  file: File,
+  s: { width: number; height: number; maxFrames: number; headLength: number; chunk: number },
+  fit: Fit,
+): Promise<PreparedImage> {
+  if (file.size > MAX_FILE_BYTES) throw new Error(`File is ${(file.size / 1048576).toFixed(1)} MB; the limit is ${MAX_FILE_BYTES / 1048576} MB`);
+  const { width: w, height: h } = s;
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const frames: ScreenFrame[] = [];
   const previews: string[] = [];
   const grab = (delayMs: number): void => {
-    const px = ctx.getImageData(0, 0, w, h).data;
-    frames.push({ pixels: rgb565(px, w, h), delayMs });
-    if (previews.length < 200) previews.push(canvas.toDataURL());
+    frames.push({ pixels: rgb565(ctx.getImageData(0, 0, w, h).data, w, h), delayMs: clampScreenDelay(delayMs) });
+    previews.push(canvas.toDataURL());
+  };
+  const result = (sourceFrames: number, resampled: boolean): PreparedImage => {
+    const chunks = Math.ceil((s.headLength + frames.length * w * h * 2) / s.chunk);
+    return { frames, previews, sourceFrames, resampled, uploadBytes: chunks * s.chunk };
   };
 
   const Ctor = (globalThis as unknown as { ImageDecoder?: DecoderCtor }).ImageDecoder;
@@ -47,19 +73,31 @@ export async function prepareImage(file: File, w: number, h: number, maxFrames: 
     try {
       await dec.tracks.ready;
       const count = dec.tracks.selectedTrack?.frameCount ?? 1;
-      for (let i = 0; i < Math.min(count, maxFrames); i++) {
-        const { image } = await dec.decode({ frameIndex: i });
-        draw(ctx, image, image.displayWidth, image.displayHeight, w, h, fit);
-        grab(Math.max(20, (image.duration ?? 100_000) / 1000));
-        image.close();
+      if (count > MAX_SOURCE_FRAMES) throw new Error(`Animation has ${count} frames; the limit is ${MAX_SOURCE_FRAMES}`);
+      if (count > 1) {
+        // Pass 1: timings only. Pass 2: render just the frames the plan keeps.
+        const timings: { delayMs: number }[] = [];
+        for (let i = 0; i < count; i++) {
+          const { image } = await dec.decode({ frameIndex: i });
+          timings.push({ delayMs: sourceDelay(image.duration) });
+          image.close();
+        }
+        const plan = fitFrames(timings, s.maxFrames, SCREEN_MIN_DELAY_MS);
+        for (const p of plan) {
+          const { image } = await dec.decode({ frameIndex: p.index });
+          draw(ctx, image, image.displayWidth, image.displayHeight, w, h, fit);
+          image.close();
+          grab(p.delayMs);
+        }
+        const retimed = plan.length !== count || plan.some((p, i) => p.delayMs !== timings[i]?.delayMs || p.delayMs > SCREEN_MAX_DELAY_MS);
+        return result(count, retimed);
       }
-      return { frames, previews, truncated: count > maxFrames };
     } finally { dec.close(); }
   }
 
   const bmp = await createImageBitmap(file);
   draw(ctx, bmp, bmp.width, bmp.height, w, h, fit);
-  grab(1000);
   bmp.close();
-  return { frames, previews, truncated: false };
+  grab(SCREEN_MAX_DELAY_MS); // a single frame: its delay does not matter, but must be in range
+  return result(1, false);
 }
